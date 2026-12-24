@@ -120,7 +120,7 @@ def _desk(ctx: Context) -> Safe:
     t = ctx.t
     names = ["buy", "start" if ctx.silent else "stop", "answer", "twice", "lose", "novelty", "cancel", "forge"]
     return tpl(
-        """<section class="desk"><div><h2>{title}</h2>{said}</div>
+        """<section class="desk" aria-labelledby="desk"><div><h2 id="desk">{title}</h2>{said}</div>
 <form method="post" action="/try">{csrf}{buttons}</form></section>""",
         title=t("try.title"), csrf=csrf(ctx), said=_said(ctx) or tpl("<p>{x}</p>", x=t("try.clock", time=ctx.time(ctx.now))),
         buttons=[tpl('<button name="what" value="{n}"{c}>{l}</button>', n=n, l=t("try." + n),
@@ -376,8 +376,9 @@ def orders(ctx: Context) -> Safe:
         ctx, t("list.title"),
         tpl(
             """<div class="top"><h1>{title}</h1><form class="search" action="/orders" role="search"><label for="q">{label}</label>
-<div><input id="q" name="q" value="{q}" maxlength="80">{button}</div></form></div>{table}<nav class="around">{around}</nav>""",
-            title=t("list.title"), label=t("list.search"), q=asked, around=around,
+<div><input id="q" name="q" value="{q}" maxlength="80">{button}</div></form></div>{table}{around}""",
+            title=t("list.title"), label=t("list.search"), q=asked,
+            around=tpl('<nav class="around" aria-label="{l}">{x}</nav>', l=t("list.pages"), x=around) if around else "",
             button=tpl('<button class="button">{i}<span>{x}</span></button>', i=icon("search"), x=t("list.find")),
             table=tpl(
                 """<table class="list"><thead><tr><th scope="col">{a}</th><th scope="col">{b}</th><th scope="col">{c}</th>
@@ -445,13 +446,13 @@ def _lines(ctx: Context, content: Order) -> Safe:
         lines.append(tpl('<tr><th scope="row">{x}</th><td></td><td></td><td></td><td></td><td class="sum">{g}</td></tr>',
                          x=t("lines.rounding"), g=t.money(gap)))
     return tpl(
-        """<section class="lines"><h2>{title}</h2><table><thead><tr><th scope="col"></th>
+        """<section class="lines"><h2>{title}</h2><table><thead><tr><th scope="col">{product}</th>
 <th scope="col" class="tie"><span>{shop}</span><i></i><span>{software}</span></th>
 <th scope="col" class="sum">{quantity}</th><th scope="col" class="sum">{net}</th>
 <th scope="col" class="sum">{vat}</th><th scope="col" class="sum">{total}</th></tr></thead>
 <tbody>{lines}</tbody><tfoot><tr><th scope="row" colspan="5">{total}</th><td class="sum">{sum}</td></tr></tfoot></table></section>""",
-        title=t("lines.title"), shop=t("lines.shop"), software=t("lines.software"), quantity=t("lines.quantity"), net=t("lines.net"),
-        vat=t("lines.vat"), total=t("lines.total"), lines=lines, sum=t.money(content.total),
+        title=t("lines.title"), product=t("lines.product"), shop=t("lines.shop"), software=t("lines.software"),
+        quantity=t("lines.quantity"), net=t("lines.net"), vat=t("lines.vat"), total=t("lines.total"), lines=lines, sum=t.money(content.total),
     )
 
 

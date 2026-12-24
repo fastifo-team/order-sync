@@ -182,7 +182,8 @@ def redirect(path: str) -> Response:
 
 
 def as_json(value: Any, status: int = 200) -> Response:
-    return Response(json.dumps(value, ensure_ascii=False), status, "application/json; charset=utf-8")
+    """Never kept: without network, a browser may hand an old answer to the program, as if the server had just spoken."""
+    return Response(json.dumps(value, ensure_ascii=False), status, "application/json; charset=utf-8", [("Cache-Control", "no-store")])
 
 
 def with_query(path: str, **values: Any) -> str:
