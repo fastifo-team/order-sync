@@ -1,0 +1,29 @@
+name: tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-latest]
+        python: ["3.10", "3.12", "3.14", "3.15"]
+        zone: [Europe/Paris]
+        include:
+          - {system: macos-latest, python: "3.14"}
+          - {system: windows-latest, python: "3.14"}
+    runs-on: ${{ matrix.system }}
+    env:
+      TZ: ${{ matrix.zone }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install tzdata
+        if: runner.os == 'Windows'
+      - run: python -m unittest
