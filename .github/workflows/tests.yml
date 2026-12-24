@@ -17,6 +17,7 @@ jobs:
           - {system: macos-latest, python: "3.14"}
           - {system: windows-latest, python: "3.14"}
     runs-on: ${{ matrix.system }}
+    timeout-minutes: 10
     env:
       TZ: ${{ matrix.zone }}
     steps:
