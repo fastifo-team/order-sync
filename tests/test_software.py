@@ -5,6 +5,7 @@ import threading
 import unittest
 from datetime import date
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import TCPServer
 
 from software import Failed, Refused, Software, Unreachable
 
@@ -34,10 +35,16 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(HTTPServer):
+    def server_bind(self):  # without asking for the name of this machine: some Macs take half a minute to answer
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address
+
+
 class SoftwareTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = HTTPServer(("127.0.0.1", 0), Handler)
+        cls.server = Server(("127.0.0.1", 0), Handler)
         cls.server.over = threading.Event()
         threading.Thread(target=cls.server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
 
@@ -100,7 +107,7 @@ class SoftwareTest(unittest.TestCase):
             free.bind(("127.0.0.1", 0))
             port = free.getsockname()[1]
         self.software.url = f"http://127.0.0.1:{port}"
-        self.assertIn("refused", str(self.fails(Unreachable, None)))
+        self.assertRegex(str(self.fails(Unreachable, None)), "refused|timed out")  # Windows tries for a while before giving up
         self.software.url = "http://nowhere.invalid"
         self.fails(Unreachable, None)
 

@@ -294,6 +294,12 @@ def load_secret(path: Path) -> bytes:
 class _Server(socketserver.ThreadingMixIn, WSGIServer):
     daemon_threads = True
 
+    def server_bind(self) -> None:
+        """Python would ask the network for the name of this machine: some Macs take half a minute to answer."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+        self.setup_environ()
+
 
 class _Handler(WSGIRequestHandler):
     def log_message(self, *args: Any) -> None:
